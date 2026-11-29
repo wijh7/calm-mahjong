@@ -9,11 +9,10 @@
 import { ymd } from './store.js';
 
 export const AdPolicy = { REWARDED_PER_DAY: 5, INTER_PER_DAY: 6, INTER_EVERY: 3, INTER_FROM_LEVEL: 8, INTER_GAP_MS: 150000, FAIL_GRANTS_PER_DAY: 2, LOAD_TIMEOUT_MS: 3000, SHOW_WATCHDOG_MS: 90000 };
-// Google's public TEST unit ids. Replace with your own AdMob ids in release (see docs/RELEASE_CHECKLIST.md).
-const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111';
-const IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712' };
-// One banner unit per menu screen (create 4 banner units in AdMob and paste them here; see docs/RELEASE_CHECKLIST.md).
-export const BANNER_IDS = { home: TEST_BANNER, journey: TEST_BANNER, shop: TEST_BANNER, garden: TEST_BANNER };
+// Real AdMob units for Calm Mahjong (app ca-app-pub-6431461213602435~6151557830). NEVER tap real ads on your own device:
+// register it as a test device in AdMob (Settings > Test devices) or use Google's test ids (ca-app-pub-3940256099942544/...) while developing.
+const IDS = { rewarded: 'ca-app-pub-6431461213602435/3908858676', inter: 'ca-app-pub-6431461213602435/4158598126' };
+export const BANNER_IDS = { home: 'ca-app-pub-6431461213602435/5959986144', journey: 'ca-app-pub-6431461213602435/4455332785', shop: 'ca-app-pub-6431461213602435/1816727004', garden: 'ca-app-pub-6431461213602435/2404205319' };
 const BANNER_TIMING = { debounce: 700, gap: 10000 };   // no flicker while tapping through menus; never hammer the ad server
 const plug = () => window.Capacitor?.Plugins?.AdMob;
 const sleep = ms => new Promise(r => setTimeout(r, ms));

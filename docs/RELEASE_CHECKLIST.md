@@ -9,3 +9,7 @@
 8. Jalankan `node tools/solver-test.mjs 1000` (gerbang rilis: harus 0 gagal).
 
 - AdMob: create 4 banner ad units (home, journey, shop, garden) and paste them into BANNER_IDS in www/js/ads.js, plus the real rewarded + interstitial ids. Menu banners show only when screen height >= 560 dp.
+
+## AdMob (dibuat 2026-11-29)
+App Calm Mahjong: `ca-app-pub-6431461213602435~6151557830`. Unit: Rewarded `/3908858676`, Interstitial `/4158598126`, Banner Home `/5959986144`, Journey `/4455332785`, Shop `/1816727004`, Garden `/2404205319`.
+Sisa: tambahkan toko Google Play (package `com.calmmahjong.quiet`) di AdMob setelah app ada di Play, buat `app-ads.txt` jika perlu, daftarkan HP sendiri sebagai test device, jangan pernah klik iklan asli sendiri.
