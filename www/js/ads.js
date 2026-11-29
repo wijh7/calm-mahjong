@@ -2,14 +2,19 @@
 //   1. Rewarded  - only when the player taps a button. Max 5/day. Never greyed-out spam; hidden when capped.
 //   2. Interstitial - ONLY on the "Next" tap of the win sheet (a natural pause), from level 8, every 3rd win, >=150 s apart, <=6/day,
 //      never in the first session before level 8, never mid-board, never at app open, and only if ALREADY loaded (we never make anyone wait).
-//   3. Banner - small adaptive banner on Home/Journey screens only. NEVER over the board.
+//   3. Banner - ONE small adaptive banner at the bottom of the menu screens only (Home, Journey, Shop, Garden), one ad unit per screen.
+//      NEVER during play, over the board, in the win sheet, dialogs, Settings or a purchase confirmation. Never two at once.
 //   Calm Pass removes all three completely.
 // If a rewarded ad can't load in 3 s the reward is still granted, but capped per day (airplane-mode coin farming guard).
 import { ymd } from './store.js';
 
 export const AdPolicy = { REWARDED_PER_DAY: 5, INTER_PER_DAY: 6, INTER_EVERY: 3, INTER_FROM_LEVEL: 8, INTER_GAP_MS: 150000, FAIL_GRANTS_PER_DAY: 2, LOAD_TIMEOUT_MS: 3000, SHOW_WATCHDOG_MS: 90000 };
 // Google's public TEST unit ids. Replace with your own AdMob ids in release (see docs/RELEASE_CHECKLIST.md).
-const IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712', banner: 'ca-app-pub-3940256099942544/6300978111' };
+const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111';
+const IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712' };
+// One banner unit per menu screen (create 4 banner units in AdMob and paste them here; see docs/RELEASE_CHECKLIST.md).
+export const BANNER_IDS = { home: TEST_BANNER, journey: TEST_BANNER, shop: TEST_BANNER, garden: TEST_BANNER };
+const BANNER_TIMING = { debounce: 700, gap: 10000 };   // no flicker while tapping through menus; never hammer the ad server
 const plug = () => window.Capacitor?.Plugins?.AdMob;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const forced = new URLSearchParams(location.search).get('ads'); // ?ads=fail|ok  (QA only, web)
@@ -17,7 +22,7 @@ const forced = new URLSearchParams(location.search).get('ads'); // ?ads=fail|ok 
 function roll(st) { const a = st.ads, d = ymd(); if (a.day !== d) { a.day = d; a.rewarded = 0; a.inter = 0; a.failGrants = 0; } return a; }
 
 export const Ads = {
-  ready: { rewarded: false, inter: false }, canRequest: false, simUI: null, onShow: null, onHide: null, bannerOn: false,
+  ready: { rewarded: false, inter: false }, canRequest: false, simUI: null, onShow: null, onHide: null, bannerOn: false, timing: BANNER_TIMING, bannerScreen: null, bannerH: 0, onBannerSize: null, _want: null, _bt: 0, _bq: Promise.resolve(), _bLast: 0,
   async init(st) {
     const A = plug(); if (!A || st.pass) { this.canRequest = !st.pass; return; }
     try {
@@ -32,6 +37,7 @@ export const Ads = {
   listen(A) {
     const on = (n, f) => A.addListener(n, f).catch(() => {});
     on('onRewardedVideoAdLoaded', () => { this.ready.rewarded = true; }); on('onRewardedVideoAdFailedToLoad', () => { this.ready.rewarded = false; setTimeout(() => this.preload('rewarded'), 45000); });
+    on('bannerAdSizeChanged', e => { this._setH(this.bannerScreen ? e?.height : 0); });
     on('onInterstitialAdLoaded', () => { this.ready.inter = true; }); on('onInterstitialAdFailedToLoad', () => { this.ready.inter = false; setTimeout(() => this.preload('inter'), 60000); });
   },
   preload(kind) { const A = plug(); if (!A || !this.canRequest) return; try { (kind === 'rewarded' ? A.prepareRewardVideoAd({ adId: IDS.rewarded }) : A.prepareInterstitial({ adId: IDS.inter })).catch(() => {}); } catch {} },
@@ -75,9 +81,24 @@ export const Ads = {
     if (!this.ready.inter) return false;       // not loaded => skip silently, never wait
     try { this.ready.inter = false; a.since = 0; a.inter++; a.lastInter = Date.now(); this.onShow?.(); await A.showInterstitial(); this.preload('inter'); return true; } catch { return false; } finally { this.onHide?.(); }
   },
-  async banner(show, st) {
-    const A = plug(); if (!A || st.pass || !this.canRequest) { if (this.bannerOn && A) A.removeBanner().catch(() => {}); this.bannerOn = false; return; }
-    try { if (show && !this.bannerOn) { await A.showBanner({ adId: IDS.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }); this.bannerOn = true; } else if (!show && this.bannerOn) { await A.removeBanner(); this.bannerOn = false; } } catch {}
+  // screen: 'home' | 'journey' | 'shop' | 'garden' | null (= none). Safe to call as often as you like: calls are debounced and serialised.
+  banner(screen, st) {
+    clearTimeout(this._bt); const A = plug(); this._want = (A && !st.pass && this.canRequest) ? (BANNER_IDS[screen] ? screen : null) : null;
+    if (!A) return;
+    if (!this._want) { this._bq = this._bq.then(() => this._bannerApply(A)); return; }   // hiding is immediate
+    if (this._want === this.bannerScreen) return;
+    this._bt = setTimeout(() => { this._bq = this._bq.then(() => this._bannerApply(A)); }, this.timing.debounce);
   },
+  async _bannerApply(A) {
+    const want = this._want; if (want === this.bannerScreen) return;
+    if (this.bannerScreen) { try { await A.removeBanner(); } catch {} this.bannerScreen = null; this.bannerOn = false; this._setH(0); }
+    if (!want) return;
+    const gap = this.timing.gap - (Date.now() - this._bLast); if (gap > 0) await sleep(gap);
+    if (this._want !== want) return;                                  // the player moved on while we waited
+    // Mark it live BEFORE awaiting: the native size event can arrive before showBanner() resolves, and must not be dropped.
+    this.bannerScreen = want; this.bannerOn = true; this._bLast = Date.now();
+    try { await A.showBanner({ adId: BANNER_IDS[want], adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }); } catch { if (this.bannerScreen === want) { this.bannerScreen = null; this.bannerOn = false; this._setH(0); } }
+  },
+  _setH(h) { h = Math.max(0, Math.round(+h || 0)); this.bannerH = h; document.documentElement.style.setProperty('--bannerH', h + 'px'); this.onBannerSize?.(h); },
   async privacyOptions() { const A = plug(); if (!A) return false; try { await A.showPrivacyOptionsForm(); return true; } catch { return false; } },
 };

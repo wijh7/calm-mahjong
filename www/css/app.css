@@ -115,3 +115,29 @@ a.btn{color:inherit;text-decoration:none}
 .trk b{font-weight:600;font-size:.95rem;line-height:1.25}.trk small{opacity:.6;font-size:.78rem}
 .trk[aria-pressed=true]{background:var(--btn);color:var(--btnInk)}
 .cred{font-size:.82rem;line-height:1.45;opacity:.8;margin:0 0 8px;text-align:left}
+
+/* Menu banner: the native ad sits ON TOP of the WebView, so lift the menu content above it (set from Ads._setH via --bannerH). */
+:root{--bannerH:0px}
+body.banner #home.screen{padding-bottom:calc(var(--safeB) + var(--bannerH) + 14px)}
+body.banner #panel{padding-bottom:calc(var(--safeB) + var(--bannerH) + 24px)}
+
+/* ---- One control language (tester feedback): everything tappable has the SAME visible edge, so it never looks like plain text.
+   Secondary = tinted fill + --bd edge (>=3:1 against the background, WCAG 1.4.11). Primary = accent fill + dark-amber edge. Disabled keeps its edge, just dimmer. ---- */
+:root{--bd:rgba(243,234,216,.58);--bdw:1.5px;--bdPri:rgba(110,64,0,.85)}
+body.light{--bd:rgba(14,30,22,.9)}
+body.hc{--bdw:2.5px;--bd:rgba(255,255,255,.95)}
+body.hc.light{--bd:rgba(0,0,0,.92)}
+.round,.pill,.daily,.tool,.nav button,.btn,.chip,.trk,.cta{border:var(--bdw) solid var(--bd)}
+.cta,.btn.main,.chip[aria-pressed=true],.trk[aria-pressed=true]{border-color:var(--bdPri)}
+.nav button{background:var(--panel)}
+.btn.quiet{opacity:1;background:none;font-weight:600}
+.btn[disabled],.chip[disabled],.tool[disabled],.daily[disabled]{opacity:.55}
+.tool[disabled]{opacity:.5}
+.sw{box-shadow:inset 0 0 0 var(--bdw) var(--bd)}
+.light .btn,.light .chip,.light .trk{background:rgba(255,255,255,.55)}
+.light .btn.quiet{background:none}
+.light .btn.main,.light .chip[aria-pressed=true],.light .trk[aria-pressed=true]{background:linear-gradient(180deg,#ffd089,var(--btn))}
+.btn:focus-visible,.chip:focus-visible,.trk:focus-visible,.round:focus-visible,.pill:focus-visible,.daily:focus-visible,.tool:focus-visible,.nav button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.card .meta b{overflow-wrap:anywhere;hyphens:auto}
+.card .btn{max-width:46%}

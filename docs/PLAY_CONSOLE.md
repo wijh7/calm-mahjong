@@ -3,7 +3,7 @@
 Semua teks di bawah siap **salin-tempel**. Urutan mengikuti menu Play Console. Kontak: support.wijh7@gmail.com · Developer: App Library.
 
 ## 0. Wajib beres SEBELUM upload (bukan formulir, tapi menentukan lolos/tidak)
-1. **ID AdMob asli.** Saat ini app memakai ID iklan *uji* milik Google. Buat app di admob.google.com, lalu ganti (a) App ID di `android/app/src/main/AndroidManifest.xml` (baris `com.google.android.gms.ads.APPLICATION_ID`) dan (b) 3 ID unit (rewarded, interstitial, banner) di `www/js/ads.js`. Jangan pernah klik iklan asli milik sendiri (bisa membuat akun AdMob diblokir). Selama masih ID uji, jangan rilis ke produksi.
+1. **ID AdMob asli.** Saat ini app memakai ID iklan *uji* milik Google. Buat app di admob.google.com, lalu ganti (a) App ID di `android/app/src/main/AndroidManifest.xml` (baris `com.google.android.gms.ads.APPLICATION_ID`) dan (b) **6 ID unit** di `www/js/ads.js`: rewarded, interstitial, dan **4 banner terpisah** (`BANNER_IDS`: home, journey, shop, garden). Buat 4 unit banner di AdMob supaya laporan pendapatan terbaca per halaman. Jangan pernah klik iklan asli milik sendiri (bisa membuat akun AdMob diblokir). Selama masih ID uji, jangan rilis ke produksi.
 2. **Package name permanen.** `com.calmmahjong.quiet` tidak bisa diubah setelah AAB pertama diunggah. Kalau mau nama lain, putuskan sekarang.
 3. **Keystore.** Pakai Play App Signing (default). Simpan file keystore upload dan passwordnya di dua tempat; kalau hilang, update app sulit. Langkahnya ada di `docs/ANDROID_STUDIO_GUIDE.md`.
 4. **Produk `calm_pass`** harus dibuat di Play Console (bagian 4) dengan ID persis `calm_pass`.
@@ -46,7 +46,7 @@ Tambah bahasa lewat *Manage translations → Add your own translations*. Batas P
 
 **Deskripsi singkat (71):** Cozy mahjong solitaire. Every level solvable. Ads only when you choose.
 
-**Deskripsi lengkap (1216):**
+**Deskripsi lengkap (1280):**
 ```
 Calm Mahjong is a quiet tile-matching game made for slow evenings.
 
@@ -54,7 +54,7 @@ Calm Mahjong is a quiet tile-matching game made for slow evenings.
 Each layout is built so a full clear always exists. No luck, no dead ends. If you get stuck, undo, hint or shuffle.
 
 • ADS THAT RESPECT YOU
-Rewarded ads appear only when you tap to watch one. A short ad may appear after a finished level when you tap Next, never in the middle of play. Calm Pass is a one-time purchase that removes all ads.
+Rewarded ads appear only when you tap to watch one. A short ad may appear after a finished level when you tap Next, never in the middle of play. A small banner appears only on menu screens, never during play. Calm Pass is a one-time purchase that removes all ads.
 
 • A GARDEN THAT GROWS WITH YOU
 Earn coins and place a lantern, bonsai, bench, koi pond and a sleepy cat on your floating garden.
@@ -79,7 +79,7 @@ Take a breath. Match a tile.
 
 **Deskripsi singkat (76):** Mahjong solitaire nyaman. Semua level bisa tamat. Iklan hanya jika kamu mau.
 
-**Deskripsi lengkap (1323):**
+**Deskripsi lengkap (1384):**
 ```
 Calm Mahjong adalah permainan mencocokkan kartu yang tenang, dibuat untuk malam yang santai.
 
@@ -87,7 +87,7 @@ Calm Mahjong adalah permainan mencocokkan kartu yang tenang, dibuat untuk malam 
 Setiap susunan dibuat supaya selalu ada jalan sampai habis. Tanpa untung-untungan, tanpa jalan buntu. Kalau macet, pakai undo, petunjuk, atau acak ulang.
 
 • IKLAN YANG MENGHORMATI KAMU
-Iklan hadiah hanya muncul saat kamu menekan untuk menontonnya. Iklan singkat bisa muncul setelah level selesai saat kamu menekan Lanjut, tidak pernah di tengah permainan. Calm Pass adalah pembelian sekali bayar yang menghapus semua iklan.
+Iklan hadiah hanya muncul saat kamu menekan untuk menontonnya. Iklan singkat bisa muncul setelah level selesai saat kamu menekan Lanjut, tidak pernah di tengah permainan. Banner kecil hanya di layar menu, tidak pernah saat bermain. Calm Pass adalah pembelian sekali bayar yang menghapus semua iklan.
 
 • TAMAN YANG TUMBUH BERSAMAMU
 Kumpulkan koin dan pasang lentera, bonsai, bangku, kolam koi, dan kucing mengantuk di taman melayangmu.
@@ -112,7 +112,7 @@ Tarik napas. Cocokkan satu kartu.
 
 **Deskripsi singkat (79):** Paciência mahjong tranquila. Toda fase tem solução. Anúncios só se você quiser.
 
-**Deskripsi lengkap (1247):**
+**Deskripsi lengkap (1320):**
 ```
 Calm Mahjong é um jogo calmo de combinar peças, feito para noites tranquilas.
 
@@ -120,7 +120,7 @@ Calm Mahjong é um jogo calmo de combinar peças, feito para noites tranquilas.
 Cada layout é criado para que sempre exista um caminho até o fim. Sem sorte, sem becos sem saída. Se travar, use desfazer, dica ou embaralhar.
 
 • ANÚNCIOS QUE RESPEITAM VOCÊ
-Anúncios com recompensa só aparecem quando você toca para assistir. Um anúncio curto pode aparecer ao concluir uma fase, ao tocar em Próximo, nunca no meio da partida. O Calm Pass é uma compra única que remove todos os anúncios.
+Anúncios com recompensa só aparecem quando você toca para assistir. Um anúncio curto pode aparecer ao concluir uma fase, ao tocar em Próximo, nunca no meio da partida. Um banner pequeno aparece só nas telas de menu, nunca durante a partida. O Calm Pass é uma compra única que remove todos os anúncios.
 
 • UM JARDIM QUE CRESCE COM VOCÊ
 Ganhe moedas e coloque lanterna, bonsai, banco, lago de carpas e um gatinho sonolento no seu jardim flutuante.
@@ -145,7 +145,7 @@ Respire fundo. Combine uma peça.
 
 **Deskripsi singkat (76):** Solitario mahjong tranquilo. Niveles con solución. Anuncios solo si quieres.
 
-**Deskripsi lengkap (1317):**
+**Deskripsi lengkap (1388):**
 ```
 Calm Mahjong es un juego tranquilo de emparejar fichas, pensado para noches sin prisa.
 
@@ -153,7 +153,7 @@ Calm Mahjong es un juego tranquilo de emparejar fichas, pensado para noches sin 
 Cada diseño se crea para que siempre exista una forma de terminarlo. Sin suerte y sin callejones sin salida. Si te atascas, usa deshacer, pista o mezclar.
 
 • ANUNCIOS QUE TE RESPETAN
-Los anuncios con recompensa solo aparecen cuando tú tocas para verlos. Un anuncio breve puede aparecer al terminar un nivel, al tocar Siguiente, nunca en medio de la partida. Calm Pass es una compra única que quita todos los anuncios.
+Los anuncios con recompensa solo aparecen cuando tú tocas para verlos. Un anuncio breve puede aparecer al terminar un nivel, al tocar Siguiente, nunca en medio de la partida. Un banner pequeño aparece solo en los menús, nunca durante la partida. Calm Pass es una compra única que quita todos los anuncios.
 
 • UN JARDÍN QUE CRECE CONTIGO
 Gana monedas y coloca un farol, un bonsái, un banco, un estanque de koi y un gato dormilón en tu jardín flotante.
@@ -178,7 +178,7 @@ Respira hondo. Empareja una ficha.
 
 **Deskripsi singkat (76):** Rahat mahjong solitaire. Her seviye çözülebilir. Reklam yalnızca isterseniz.
 
-**Deskripsi lengkap (1267):**
+**Deskripsi lengkap (1341):**
 ```
 Calm Mahjong, sakin akşamlar için yapılmış dingin bir taş eşleştirme oyunudur.
 
@@ -186,7 +186,7 @@ Calm Mahjong, sakin akşamlar için yapılmış dingin bir taş eşleştirme oyu
 Her düzen, mutlaka bir çözüm yolu olacak şekilde oluşturulur. Şansa bağlı değil, çıkmaz yok. Takılırsanız geri al, ipucu veya karıştır özelliğini kullanın.
 
 • SİZE SAYGI DUYAN REKLAMLAR
-Ödüllü reklamlar yalnızca izlemek için dokunduğunuzda görünür. Bir seviye bittiğinde İleri'ye dokunursanız kısa bir reklam çıkabilir; oyunun ortasında asla. Calm Pass, tüm reklamları kaldıran tek seferlik bir satın alımdır.
+Ödüllü reklamlar yalnızca izlemek için dokunduğunuzda görünür. Bir seviye bittiğinde İleri'ye dokunursanız kısa bir reklam çıkabilir; oyunun ortasında asla. Küçük bir banner yalnızca menü ekranlarında görünür, oyun sırasında asla. Calm Pass, tüm reklamları kaldıran tek seferlik bir satın alımdır.
 
 • SİZİNLE BÜYÜYEN BİR BAHÇE
 Para kazanın; süzülen bahçenize fener, bonsai, bank, koi havuzu ve uykulu bir kedi yerleştirin.
@@ -211,7 +211,7 @@ Derin bir nefes alın. Bir taş eşleştirin.
 
 **Deskripsi singkat (74):** Gemütliches Mahjong-Solitaire. Jedes Level lösbar. Werbung nur auf Wunsch.
 
-**Deskripsi lengkap (1290):**
+**Deskripsi lengkap (1361):**
 ```
 Calm Mahjong ist ein ruhiges Steinepaar-Spiel für gemütliche Abende.
 
@@ -219,7 +219,7 @@ Calm Mahjong ist ein ruhiges Steinepaar-Spiel für gemütliche Abende.
 Jedes Layout wird so gebaut, dass es immer einen Weg bis zum Ende gibt. Kein Glück, keine Sackgassen. Wenn du hängst: Rückgängig, Tipp oder Mischen.
 
 • WERBUNG MIT RESPEKT
-Belohnte Werbung erscheint nur, wenn du zum Ansehen tippst. Nach einem abgeschlossenen Level kann beim Tippen auf Weiter ein kurzer Spot erscheinen, nie mitten im Spiel. Calm Pass ist ein einmaliger Kauf, der alle Werbung entfernt.
+Belohnte Werbung erscheint nur, wenn du zum Ansehen tippst. Nach einem abgeschlossenen Level kann beim Tippen auf Weiter ein kurzer Spot erscheinen, nie mitten im Spiel. Ein kleines Banner erscheint nur in den Menüs, nie während des Spiels. Calm Pass ist ein einmaliger Kauf, der alle Werbung entfernt.
 
 • EIN GARTEN, DER MIT DIR WÄCHST
 Sammle Münzen und stelle Laterne, Bonsai, Bank, Koiteich und eine schläfrige Katze in deinen schwebenden Garten.
@@ -244,7 +244,7 @@ Tief durchatmen. Einen Stein finden.
 
 **Deskripsi singkat (76):** Solitaire mahjong paisible. Niveaux solubles. Pubs seulement si vous voulez.
 
-**Deskripsi lengkap (1328):**
+**Deskripsi lengkap (1405):**
 ```
 Calm Mahjong est un jeu paisible d'association de tuiles, pensé pour les soirées tranquilles.
 
@@ -252,7 +252,7 @@ Calm Mahjong est un jeu paisible d'association de tuiles, pensé pour les soiré
 Chaque disposition est construite pour qu'une solution existe toujours. Pas de hasard, pas d'impasse. Si vous bloquez : annuler, indice ou mélanger.
 
 • DES PUBS QUI VOUS RESPECTENT
-Les pubs avec récompense n'apparaissent que si vous appuyez pour les regarder. Une courte pub peut s'afficher après un niveau terminé, en appuyant sur Suivant, jamais en pleine partie. Calm Pass est un achat unique qui supprime toutes les pubs.
+Les pubs avec récompense n'apparaissent que si vous appuyez pour les regarder. Une courte pub peut s'afficher après un niveau terminé, en appuyant sur Suivant, jamais en pleine partie. Une petite bannière n'apparaît que dans les menus, jamais pendant la partie. Calm Pass est un achat unique qui supprime toutes les pubs.
 
 • UN JARDIN QUI GRANDIT AVEC VOUS
 Gagnez des pièces et installez lanterne, bonsaï, banc, bassin de koïs et chat endormi dans votre jardin flottant.
@@ -277,7 +277,7 @@ Respirez. Associez une tuile.
 
 **Deskripsi singkat (32):** のんびり麻雀ソリティア。全ステージ解けます。広告は見たい時だけ。
 
-**Deskripsi lengkap (609):**
+**Deskripsi lengkap (643):**
 ```
 Calm Mahjong は、ゆったりした夜のための静かな牌合わせゲームです。
 
@@ -285,7 +285,7 @@ Calm Mahjong は、ゆったりした夜のための静かな牌合わせゲー�
 どの配置も、必ず最後まで消せるように作られています。運も行き詰まりもありません。困ったら、元に戻す・ヒント・シャッフルが使えます。
 
 • あなたを尊重する広告
-リワード広告は、あなたがタップして見るときだけ表示されます。ステージクリア後に「次へ」をタップしたときに短い広告が出ることがありますが、プレイ中に出ることはありません。Calm Pass(1回限りの購入)で広告をすべて消せます。
+リワード広告は、あなたがタップして見るときだけ表示されます。ステージクリア後に「次へ」をタップしたときに短い広告が出ることがありますが、プレイ中に出ることはありません。小さなバナーはメニュー画面にだけ表示され、プレイ中は表示されません。Calm Pass(1回限りの購入)で広告をすべて消せます。
 
 • 一緒に育つお庭
 コインを集めて、宙に浮かぶお庭に灯籠、盆栽、ベンチ、錦鯉の池、眠たげな猫を置きましょう。
@@ -310,7 +310,7 @@ Calm Mahjong は、ゆったりした夜のための静かな牌合わせゲー�
 
 **Deskripsi singkat (74):** Relaks na mahjong solitaire. Kayang tapusin lahat. Ads kung gusto mo lang.
 
-**Deskripsi lengkap (1380):**
+**Deskripsi lengkap (1454):**
 ```
 Ang Calm Mahjong ay tahimik na tile-matching game para sa mabagal at payapang gabi.
 
@@ -318,7 +318,7 @@ Ang Calm Mahjong ay tahimik na tile-matching game para sa mabagal at payapang ga
 Bawat layout ay binuo para laging may paraan hanggang maubos. Walang swerte-swerte, walang dead end. Kung ma-stuck, gamitin ang undo, hint, o shuffle.
 
 • ADS NA MAY RESPETO SA IYO
-Lumalabas lang ang rewarded ads kapag pinindot mo para panoorin. Maaaring lumabas ang maikling ad pagkatapos ng natapos na level kapag pinindot ang Next, hindi kailanman sa gitna ng laro. Ang Calm Pass ay minsanang bayad na nag-aalis ng lahat ng ads.
+Lumalabas lang ang rewarded ads kapag pinindot mo para panoorin. Maaaring lumabas ang maikling ad pagkatapos ng natapos na level kapag pinindot ang Next, hindi kailanman sa gitna ng laro. May maliit na banner na lalabas lang sa mga menu, hindi habang naglalaro. Ang Calm Pass ay minsanang bayad na nag-aalis ng lahat ng ads.
 
 • HARDIN NA LUMALAGO KASAMA MO
 Mag-ipon ng coins at maglagay ng parol, bonsai, bangko, koi pond, at inaantok na pusa sa lumulutang mong hardin.
@@ -343,7 +343,7 @@ Huminga nang malalim. Itugma ang isang tile.
 
 **Deskripsi singkat (59):** มาจองโซลิแทร์สบายๆ ทุกด่านแก้ได้ โฆษณาเมื่อคุณเลือกเท่านั้น
 
-**Deskripsi lengkap (969):**
+**Deskripsi lengkap (1030):**
 ```
 Calm Mahjong เกมจับคู่ไพ่แสนสงบ สำหรับค่ำคืนที่ไม่เร่งรีบ
 
@@ -351,7 +351,7 @@ Calm Mahjong เกมจับคู่ไพ่แสนสงบ สำหร
 ทุกรูปแบบถูกสร้างให้มีทางเคลียร์จนหมดเสมอ ไม่ต้องพึ่งดวง ไม่มีทางตัน ถ้าติด ใช้ย้อนกลับ คำใบ้ หรือสลับไพ่ได้
 
 • โฆษณาที่เคารพคุณ
-โฆษณาแบบรับรางวัลจะขึ้นเมื่อคุณกดเพื่อดูเท่านั้น โฆษณาสั้นๆ อาจขึ้นหลังจบด่านเมื่อกดถัดไป ไม่ขึ้นกลางเกมเด็ดขาด Calm Pass คือการซื้อครั้งเดียวที่ปิดโฆษณาทั้งหมด
+โฆษณาแบบรับรางวัลจะขึ้นเมื่อคุณกดเพื่อดูเท่านั้น โฆษณาสั้นๆ อาจขึ้นหลังจบด่านเมื่อกดถัดไป ไม่ขึ้นกลางเกมเด็ดขาด แบนเนอร์เล็กๆ จะขึ้นเฉพาะหน้าเมนูเท่านั้น ไม่ขึ้นระหว่างเล่น Calm Pass คือการซื้อครั้งเดียวที่ปิดโฆษณาทั้งหมด
 
 • สวนที่เติบโตไปกับคุณ
 เก็บเหรียญแล้ววางโคมไฟ บอนไซ ม้านั่ง สระปลาคาร์ป และแมวง่วงนอนในสวนลอยฟ้าของคุณ
@@ -448,7 +448,7 @@ Pembelian tidak bisa dites dengan benar sebelum app ada di track pengujian dan a
 ## 6. Catatan lisensi dan kepatuhan
 - **Musik:** `tingklik` berlisensi CC BY 4.0 (RTB45) dan **wajib** dikreditkan; kredit sudah ada di Settings → Music credits. Lagu Pixabay boleh dipakai di app, tapi tidak boleh dijual atau dibagikan sebagai file lagu terpisah. Sebagian lagu punya Content ID: kalau nanti membuat trailer YouTube, pakai rekaman layar dengan musik dimatikan atau musik lain.
 - **Lagu berlabel AI** (3 dari 15) sudah dibatasi supaya tidak mendominasi.
-- **Iklan:** semua batas (rewarded 5/hari, interstitial dari level 8 tiap menang ke-3, jeda 150 detik, maks 6/hari, banner hanya di Home dan Journey) sudah sesuai deskripsi listing. Jangan ubah tanpa mengubah deskripsi.
+- **Iklan:** semua batas (rewarded 5/hari, interstitial dari level 8 tiap menang ke-3, jeda 150 detik, maks 6/hari, satu banner kecil hanya di layar menu Home, Journey, Shop, dan Garden, tidak pernah saat bermain, di win sheet, dialog, Settings, atau layar sempit/landscape) sudah sesuai deskripsi listing. Jangan ubah tanpa mengubah deskripsi.
 - **Consent (UMP):** muncul untuk EEA/UK; aktifkan pesan consent di akun AdMob (Privacy & messaging) supaya formulirnya benar-benar tampil.
 
 ## 7. Yang belum bisa saya pastikan dari sini

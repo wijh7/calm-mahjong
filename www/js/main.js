@@ -37,7 +37,7 @@ function applyLook() {
   pal = palette(st.set, game ? game.level : st.level, { region: regionOf(game ? game.level : st.level) });
   const r = document.documentElement.style, p = pal;
   r.setProperty('--ui', p.ui); r.setProperty('--soft', p.uiSoft); r.setProperty('--panel', p.panel); r.setProperty('--ts', [1, 1.15, 1.3][st.set.text] || 1);
-  r.setProperty('--accent', p.accent || '#ffbf66'); document.body.classList.toggle('light', !p.dark);
+  r.setProperty('--accent', p.accent || '#ffbf66'); document.body.classList.toggle('light', !p.dark); document.body.classList.toggle('hc', !!st.set.contrast);
   const nm = !st.set.motion || matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('nomotion', nm);
   document.querySelector('meta[name=theme-color]').content = p.bg[0]; document.body.style.background = `linear-gradient(180deg,${p.bg[0]},${p.bg[1]} 55%,${p.bg[2]})`;
   garden?.set(st.items, palette(st.set, 1, { noRegion: true }), !nm);
@@ -55,8 +55,23 @@ function renderHome() {
   const rg = regionOf(st.level); $('#playSub').textContent = `${t('level', { n: st.level })} · ${rg.theme}`;
   const done = st.daily.ymd === ymd() && st.daily.done; $('#btnDaily').disabled = done;
   $('#dailySub').textContent = done ? t('dailyDone') : t('S11'); $('#btnDaily').setAttribute('aria-label', t('daily') + ': ' + (done ? t('dailyDone') : t('dailyOpen')));
-  document.body.classList.toggle('banner', Ads.bannerOn);
+  document.body.classList.toggle('banner', Ads.bannerH > 0);
 }
+
+
+// ---------- banner: one small ad on the menu screens only ----------
+let panelName = null, panelFromGame = false;
+function wantBanner() {
+  if (innerHeight < 560) return null;                                         // landscape / split-screen: the menu would collide with the ad
+  if (!$('#sheetWrap').hidden || !$('#sim').hidden) return null;            // never over a sheet, dialog, Settings or the sim ad
+  if (current === 'home') return 'home';
+  if (current === 'panel' && !panelFromGame) return { map: 'journey', shop: 'shop', decor: 'garden' }[panelName] || null;
+  return null;                                                              // game board / win: never
+}
+function syncBanner() { Ads.banner(wantBanner(), st); }
+Ads.onBannerSize = () => { document.body.classList.toggle('banner', Ads.bannerH > 0); };
+new MutationObserver(syncBanner).observe($('#sheetWrap'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(syncBanner).observe($('#sim'), { attributes: true, attributeFilter: ['hidden'] });
 
 // ---------- sheets / toast ----------
 let sheetClose = null;
@@ -90,7 +105,7 @@ function startGame(mode, level) {
   applyLook(); show('game'); layout(); updateHUD(); persist();
   if (game.tut) { game.hintPair = bestHint(board); $('#coach').hidden = false; $('#coach').textContent = t('tut1'); } else $('#coach').hidden = true;
   if (!board.moves().length && board.remaining) autoShuffle();
-  requestDraw(); Ads.banner(false, st);
+  requestDraw(); syncBanner();
 }
 function persist() { if (!game || game.won) return; st.game = { mode: game.mode, level: game.level, ymd: game.ymd, snap: game.board.snapshot(), hints: game.hints, shuffles: game.shuffles }; save(st); }
 function updateHUD() {
@@ -161,7 +176,7 @@ cv.addEventListener('pointerdown', e => {
   else { game.sel = i; Audio.tap(); buzz(8); }
   requestDraw();
 });
-function clearHint() { game.hintPair = null; if (game.tut) { $('#coach').textContent = t('tut2'); setTimeout(() => { $('#coach').hidden = true; game.tut = false; }, 6000); } }
+function clearHint() { if (!game) return; game.hintPair = null; if (game.tut) { $('#coach').textContent = t('tut2'); const g0 = game; setTimeout(() => { $('#coach').hidden = true; g0.tut = false; }, 6000); } }
 function doMatch(a, b2) {
   const b = game.board, now = performance.now();
   [a, b2].forEach(i => game.fx.push({ i, face: b.face[i], x: L.X[i], y: L.Y[i], t0: now, sp: Array.from({ length: 6 }, (_, k) => ({ a: (k / 6) * 6.28 + Math.random(), v: 14 + Math.random() * 22 })) }));
@@ -183,7 +198,7 @@ function stepBack() { const b = game.board; while (b.history.length > b.safeMark
 function undo() { if (!game || game.won) return; const h = game.board.undo(); if (!h) return; Audio.tap(); game.free = game.board.freeSet(); game.sel = -1; game.hintPair = null; game.riskShown = false; updateHUD(); requestDraw(); persist(); }
 
 function boost(kind) { // 'hint' | 'shuffle'
-  if (game.won) return;
+  if (!game || game.won) return;
   const left = kind === 'hint' ? game.hints : game.shuffles;
   if (left > 0 || st.pass) { kind === 'hint' ? useHint() : useShuffle(); return; }
   const cost = kind === 'hint' ? 15 : 10, btns = [];
@@ -192,8 +207,8 @@ function boost(kind) { // 'hint' | 'shuffle'
   btns.push({ label: t('retry'), kind: 'quiet', fn: () => { closeSheet(); restartConfirm(); } });
   openSheet({ title: kind === 'hint' ? t('S6') : t('hint') === '' ? '' : t('S6'), buttons: btns });
 }
-function useHint(free) { const p = bestHint(game.board); if (!p) return autoShuffle(); if (!free && game.hints > 0) game.hints--; game.hintPair = p; game.sel = -1; updateHUD(); requestDraw(); live(t('hint')); persist(); }
-function useShuffle(free) { const b = game.board; if (!free && game.shuffles > 0) game.shuffles--; Audio.shuffle(); if (!reshuffle(b)) return stepBack(); game.free = b.freeSet(); game.sel = -1; game.hintPair = null; updateHUD(); requestDraw(); persist(); }
+function useHint(free) { if (!game) return; const p = bestHint(game.board); if (!p) return autoShuffle(); if (!free && game.hints > 0) game.hints--; game.hintPair = p; game.sel = -1; updateHUD(); requestDraw(); live(t('hint')); persist(); }
+function useShuffle(free) { if (!game) return; const b = game.board; if (!free && game.shuffles > 0) game.shuffles--; Audio.shuffle(); if (!reshuffle(b)) return stepBack(); game.free = b.freeSet(); game.sel = -1; game.hintPair = null; updateHUD(); requestDraw(); persist(); }
 function restartConfirm() { openSheet({ title: t('restart'), body: t('S3'), buttons: [{ label: t('yes'), kind: 'main', fn: () => { closeSheet(); st.game = null; startGame(game.mode, game.level); } }, { label: t('no'), kind: 'quiet', fn: closeSheet }] }); }
 $('#tUndo').onclick = undo; $('#tHint').onclick = () => boost('hint'); $('#tShuffle').onclick = () => boost('shuffle');
 $('#gBack').onclick = () => goHome(); $('#gMenu').onclick = () => openSettings(true);
@@ -251,7 +266,7 @@ function show(name) {
   gardenOn(name === 'home');
   if (name === 'game') requestAnimationFrame(layout);
 }
-function goHome() { Music.endWin(); if (game && !game.won) persist(); flush(); game = null; $('#panel').classList.remove('half'); applyLook(); show('home'); renderHome(); Ads.banner(true, st).then(renderHome); }
+function goHome() { Music.endWin(); if (game && !game.won) persist(); flush(); game = null; $('#panel').classList.remove('half'); applyLook(); show('home'); renderHome(); syncBanner(); }
 $('#btnPlay').onclick = () => startGame('level', st.level);
 $('#btnDaily').onclick = () => startGame('daily', st.level);
 $$('[data-go]').forEach(b => b.onclick = () => openPanel(b.dataset.go));
@@ -259,6 +274,7 @@ $('#btnSettings').onclick = () => openSettings(false); $('#homeCoins').onclick =
 
 function panelHeader(title, back) { const h = document.createElement('div'); h.className = 'top'; const b = document.createElement('button'); b.className = 'round'; b.dataset.ic = 'back'; b.setAttribute('aria-label', t('back')); b.onclick = back; const tt = document.createElement('h1'); tt.textContent = title; const c = document.createElement('div'); c.className = 'pill coin'; c.innerHTML = `<i class="ic" data-ic="coin"></i><b>${st.coins.toLocaleString(lang())}</b>`; h.append(b, tt, c); return h; }
 function openPanel(name, fromGame) {
+  if (fromGame === undefined) fromGame = current === 'panel' && panelName === name && panelFromGame;   // a re-render of the same panel keeps its origin
   const p = $('#panel'); p.innerHTML = ''; p.classList.toggle('half', name === 'decor');
   const back = () => { fromGame ? (p.hidden = true, current = 'game', requestDraw(), (game && updateHUD())) : goHome(); };
   current = 'panel'; p.hidden = false;
@@ -266,7 +282,7 @@ function openPanel(name, fromGame) {
   const title = name === 'map' ? t('map') : name === 'shop' ? t('shop') : t('garden');
   p.append(panelHeader(title, back));
   if (name === 'map') mapPanel(p); else if (name === 'shop') shopPanel(p, back); else decorPanel(p);
-  gardenOn(name === 'decor', name === 'decor'); hydrateIcons(p); Ads.banner(false, st);
+  gardenOn(name === 'decor', name === 'decor'); hydrateIcons(p); panelName = name; panelFromGame = !!fromGame; syncBanner();
 }
 function tileThumb(r) { const c = document.createElement('canvas'); c.width = 112; c.height = 144; const P = { ...palette(st.set, 1, { region: r }) }; c.getContext('2d').drawImage(renderTile('d1', 112, 144, P, { contrast: st.set.contrast }), 0, 0); return c; }
 function mapPanel(p) {
@@ -288,7 +304,7 @@ function unlockSheet(r) {
 }
 function shopPanel(p, back) {
   const hero = document.createElement('div'); hero.className = 'hero'; hero.innerHTML = '<h2></h2><p></p>'; hero.querySelector('h2').textContent = t('calmPass'); hero.querySelector('p').textContent = st.pass ? t('owned') : `${t('S5')}\n${t('passBenefits')}`; hero.querySelector('p').style.whiteSpace = 'pre-line';
-  if (!st.pass) { const b = document.createElement('button'); b.className = 'btn main'; b.textContent = t('buyPass', { price: Billing.price || '' }).replace(' · ', Billing.price ? ' · ' : ''); b.disabled = !Billing.available; b.onclick = async () => { if (await Billing.buy()) { onPass(true); toast(t('owned')); openPanel('shop'); } }; hero.append(b); const r = document.createElement('button'); r.className = 'btn quiet'; r.textContent = t('restore'); r.onclick = async () => { const ok = await Billing.restore(st, onPass); toast(ok ? t('owned') : t('adLater')); openPanel('shop'); }; hero.append(r); }
+  if (!st.pass) { const b = document.createElement('button'); b.className = 'btn main'; b.textContent = t('buyPass', { price: Billing.price || '' }).replace(' · ', Billing.price ? ' · ' : ''); b.disabled = !Billing.available; b.onclick = async () => { if (await Billing.buy()) { onPass(true); toast(t('owned')); openPanel('shop', panelFromGame); } }; hero.append(b); const r = document.createElement('button'); r.className = 'btn quiet'; r.textContent = t('restore'); r.onclick = async () => { const ok = await Billing.restore(st, onPass); toast(ok ? t('owned') : t('adLater')); openPanel('shop', panelFromGame); }; hero.append(r); }
   p.append(hero);
   if (Ads.rewardedAvailable(st)) { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<div class="meta"><b></b><small></small></div>`; c.querySelector('b').textContent = t('freeCoins'); c.querySelector('small').textContent = '+100 · ' + t('optional'); const b = document.createElement('button'); b.className = 'btn'; b.textContent = t('watchAd'); b.onclick = async () => { const x = await Ads.rewarded(st); if (x === 'earned' || x === 'failed-granted') { st.coins += 100; save(st); if (x === 'failed-granted') toast(t('adFail')); openPanel('shop', !!game); } else if (x === 'failed') toast(t('adLater')); }; c.append(b); p.append(c); }
 }
@@ -303,7 +319,7 @@ function decorPanel(p) {
 function openSettings() {
   const s = openSheet({ title: t('settings'), buttons: [{ label: t('close'), kind: 'quiet', fn: closeSheet }] }); const btns = s.querySelector('.btns'); const mk = (tag, cls) => Object.assign(document.createElement(tag), { className: cls || '' });
   const sec = x => { const e = mk('div', 'sec'); e.textContent = x; btns.before(e); };
-  const chips = (opts, cur, set) => { const w = mk('div', 'chips'); opts.forEach(([v, label, locked]) => { const b = mk('button', 'chip'); b.textContent = locked ? label + ' ✦' : label; if (locked) b.classList.add('lock'); b.setAttribute('aria-pressed', String(v === cur)); b.onclick = () => { if (locked) { closeSheet(); openPanel('shop'); return; } set(v); [...w.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); }; w.append(b); }); btns.before(w); };
+  const chips = (opts, cur, set) => { const w = mk('div', 'chips'); opts.forEach(([v, label, locked]) => { const b = mk('button', 'chip'); b.textContent = locked ? label + ' ✦' : label; if (locked) b.classList.add('lock'); b.setAttribute('aria-pressed', String(v === cur)); b.onclick = () => { if (locked) { closeSheet(); openPanel('shop', panelFromGame); return; } set(v); [...w.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); }; w.append(b); }); btns.before(w); };
   const tog = (label, key, cb) => { const b = mk('button', 'tog'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!st.set[key])); b.innerHTML = '<span></span><i class="sw"></i>'; b.firstChild.textContent = label; b.onclick = async () => { const v = !st.set[key]; if (cb) { const ok = await cb(v); if (ok === false) return; } st.set[key] = v; b.setAttribute('aria-checked', String(v)); save(st); applyLook(); }; btns.before(b); };
   sec(t('music')); { const rows = []; const mark = () => rows.forEach(([b, v]) => b.setAttribute('aria-pressed', String(v === (st.set.music || 'shuffle')))); const pickM = v => { st.set.music = v; Audio.unlock(); Music.set(v); save(st); mark(); };
     const w = mk('div', 'chips'); [['off', t('musicOff')], ['shuffle', t('musicShuffle')]].forEach(([v, label]) => { const b = mk('button', 'chip'); b.textContent = label; b.onclick = () => pickM(v); rows.push([b, v]); w.append(b); }); btns.before(w);
@@ -327,7 +343,7 @@ function openCredits() {
   const s = openSheet({ title: t('credits'), buttons: [{ label: t('close'), kind: 'quiet', fn: () => { closeSheet(); openSettings(); } }] }); const btns = s.querySelector('.btns');
   const list = Music.available().concat(Music.hasWin() ? [WIN_TRACK] : []); list.forEach(x => { const p = document.createElement('p'); p.className = 'cred'; p.textContent = '\u201C' + x.title + '\u201D \u2014 ' + x.by + ' \u00B7 ' + x.src + ' \u00B7 ' + x.lic; btns.before(p); });
 }
-function onPass(owned) { if (owned && !st.pass) { st.pass = true; st.coins += 1000; if (!st.themes.includes('washi')) st.themes.push('washi'); Ads.banner(false, st); } else if (!owned && st.pass) st.pass = false; save(st, true); renderHome(); }
+function onPass(owned) { if (owned && !st.pass) { st.pass = true; st.coins += 1000; if (!st.themes.includes('washi')) st.themes.push('washi'); Ads.banner(null, st); } else if (!owned && st.pass) st.pass = false; save(st, true); renderHome(); }
 
 // ---------- reminders: max one, soft ----------
 async function setReminder(on, interactive) {
@@ -345,7 +361,7 @@ Ads.simUI = kind => new Promise(res => { const s = $('#sim'); s.hidden = false; 
 
 // ---------- lifecycle ----------
 CAP.App?.addListener('backButton', () => { if (!$('#sheetWrap').hidden) return sheetClose?.(); if (current === 'panel' || current === 'game') return goHome(); CAP.App.exitApp?.(); });
-addEventListener('resize', () => { garden?.resize(); layout(); });
+addEventListener('resize', () => { garden?.resize(); layout(); syncBanner(); });
 new ResizeObserver(() => layout()).observe($('#boardWrap'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); garden?.stop(); } else if (current === 'home') garden?.start(); });
 
@@ -361,7 +377,7 @@ async function boot() {
   Music.setVolume(st.set.vol ?? 0.6); if (st.set.sound === 'piano') st.set.sound = 'silent';
   Music.init().then(() => { const m = st.set.music || 'shuffle'; if (m !== 'off') document.addEventListener('pointerdown', () => Music.set(m), { once: true }); });
   if (st.set.sound !== 'silent') document.addEventListener('pointerdown', () => { Audio.unlock(); Audio.ambient(st.set.sound); }, { once: true });
-  save(st); Ads.init(st).then(() => Ads.banner(true, st)).then(renderHome); Billing.init(st, onPass); if (st.set.reminder) setReminder(true);
+  save(st); Ads.init(st).then(() => syncBanner()).then(renderHome); Billing.init(st, onPass); if (st.set.reminder) setReminder(true);
   setInterval(() => { st.lastSeen = Date.now(); }, 60000);
   if (DEBUG) window.__cm = { get L() { return L; }, Music, st, get game() { return game; }, startGame, openPanel, openSettings, t, setLang: async c => { st.set.lang = c; await setLang(c); renderStatic(); }, applyLook, win, goHome, layout, show, Ads, spriteCache };
 }

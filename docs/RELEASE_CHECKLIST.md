@@ -7,3 +7,5 @@
 6. Uji di perangkat nyata: RAM 2 GB, iklan asli, pembelian/refund, restore Auto Backup setelah install ulang, nama plugin `Capacitor.Plugins.*`, back button, notifikasi Android 13+.
 7. TalkBack: papan canvas belum aksesibel penuh (batasan diketahui).
 8. Jalankan `node tools/solver-test.mjs 1000` (gerbang rilis: harus 0 gagal).
+
+- AdMob: create 4 banner ad units (home, journey, shop, garden) and paste them into BANNER_IDS in www/js/ads.js, plus the real rewarded + interstitial ids. Menu banners show only when screen height >= 560 dp.
